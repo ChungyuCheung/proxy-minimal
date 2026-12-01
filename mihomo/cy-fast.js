@@ -3,11 +3,11 @@
  * 脚本名称：cy-fast.js
  * 版本号  ：v2.0.0
  * 作者    ：ChungyuCheung
- * 更新时间：2026-11-30 18:00 UTC+8
- * 脚本介绍：Mihomo 极速零阻塞防封全局覆写脚本。中国大陆与自定义内网域名统一使用
+ * 更新时间：2026-12-01 10:16 UTC+8
+ * 脚本介绍：Mihomo 极速零阻塞全局覆写脚本。中国大陆与自定义内网/直连域名统一使用
  *           DHCP 下发的系统 DNS 解析并直连，集成每日自动更新的高频中国 GeoIP /
- *           GeoSite 规则集；移除繁琐易漏的 AI 域名硬编码表，非大陆与非内网流量
- *           一律走单一固定 Proxy 出口远端解析，内置全局禁 IPv6、DNS 与 WebRTC 防漏。
+ *           GeoSite 规则集；非大陆与非内网流量一律走单一固定 Proxy 出口远端解析，
+ *           内置全局禁 IPv6、DNS 与 WebRTC 防泄露。
  * 适用终端：Bettbox / Clash Verge Rev / Mihomo Party / FlClash 等 Mihomo 内核客户端
  * 仓库地址：https://github.com/ChungyuCheung/proxy-minimal
  * ===================================================================
@@ -15,10 +15,12 @@
 
 // ==================== 用户手工配置区 ====================
 const USER_CONFIG = {
-  // 1. 自定义内网域名名单（统一使用当前网络 DHCP 下发的系统 DNS 解析并直连）
-  //    可手工增删，支持填写 "example.lan" 或 "+.example.lan"（自动匹配根域及所有子域）
+  // 1. 自定义直连 / 内网域名名单（统一使用当前网络 DHCP 下发的系统 DNS 解析并直连）
+  //    可手工增删，支持填写 "example.com" 或 "+.example.com"（自动匹配根域及所有子域）
   internalDomains: [
     "+.huitone.com",
+    "+.huinor.com",
+    "+.synology.me",
     "+.lan",
     "+.local",
     "+.internal",
@@ -194,7 +196,7 @@ function main(config) {
   );
 
   // 7. 极简白名单绕过分流规则：
-  //    仅放行「内网 + 中国大陆域名/IP」直连，其余一切流量 100% 走 Proxy（彻底杜绝新增 AI/验证域名漏网）
+  //    仅放行「自定义/内网 + 中国大陆域名与 IP」直连，其余一切流量 100% 走 Proxy（杜绝新增海外域名漏网）
   config.rules = [
     // (1) 手工内网域名、内网私有网段与本地回环直连
     ...internalDomainRules,
